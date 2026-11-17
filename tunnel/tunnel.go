@@ -515,7 +515,9 @@ func handleUDPConn(packet *inbound.PacketAdapter) {
 			go handlePacketLock(sw, locked)
 			<-locked
 			sw.wl.Wait()
-			_, _ = sw.w.Write(*packet.Data())
+			if data := packet.Data(); data != nil {
+				_, _ = sw.w.Write(*data)
+			}
 			sw.wl.Unlock()
 			return
 		}
