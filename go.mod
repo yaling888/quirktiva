@@ -3,7 +3,6 @@ module github.com/yaling888/quirktiva
 go 1.27.4
 
 require (
-	github.com/andybalholm/brotli v1.2.8
 	github.com/apernet/hysteria/core/v2 v2.13.0
 	github.com/apernet/hysteria/extras/v2 v2.13.0
 	github.com/cilium/ebpf v0.22.0
@@ -16,6 +15,7 @@ require (
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
 	github.com/klauspost/compress v1.20.3
 	github.com/miekg/dns v1.1.73
+	github.com/molecule-man/go-brrr v1.3.1
 	github.com/oschwald/geoip2-golang/v2 v2.5.0
 	github.com/phuslu/log v1.0.138
 	github.com/quic-go/quic-go v0.65.0
@@ -43,6 +43,7 @@ require (
 
 require (
 	github.com/ajg/form v1.5.1 // indirect
+	github.com/andybalholm/brotli v1.2.8 // indirect
 	github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a // indirect
 	github.com/google/btree v1.1.2 // indirect
 	github.com/josharian/native v1.1.0 // indirect

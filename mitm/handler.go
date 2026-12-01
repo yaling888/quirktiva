@@ -16,10 +16,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/andybalholm/brotli"
 	"github.com/expr-lang/expr"
 	"github.com/expr-lang/expr/vm"
 	"github.com/klauspost/compress/zstd"
+	"github.com/molecule-man/go-brrr"
 	"github.com/phuslu/log"
 	"golang.org/x/text/encoding"
 	"golang.org/x/text/encoding/htmlindex"
@@ -759,7 +759,7 @@ func pickContentEncoding(contentEncoding string, r io.Reader) (io.ReadCloser, er
 		}
 		return &zstdWrapper{z}, nil
 	case "br":
-		return io.NopCloser(brotli.NewReader(r)), nil
+		return brrr.NewReader(r), nil
 	case "deflate":
 		return flate.NewReader(r), nil
 	}
