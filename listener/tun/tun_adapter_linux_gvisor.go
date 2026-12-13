@@ -5,6 +5,7 @@ package tun
 import (
 	"crypto/rand"
 	"net"
+	"net/netip"
 	"strings"
 
 	"gvisor.dev/gvisor/pkg/tcpip"
@@ -55,9 +56,9 @@ func randLinkAddress() []byte {
 	return linkAddress
 }
 
-func ipToAddressAndProto(ip net.IP) (tcpip.NetworkProtocolNumber, tcpip.Address) {
+func ipToAddressAndProto(ip net.IP) (tcpip.NetworkProtocolNumber, netip.Addr) {
 	if i4 := ip.To4(); i4 != nil {
-		return ipv4.ProtocolNumber, tcpip.AddrFromSlice(i4)
+		return ipv4.ProtocolNumber, netip.AddrFrom4([4]byte(i4))
 	}
-	return ipv6.ProtocolNumber, tcpip.AddrFromSlice(ip)
+	return ipv6.ProtocolNumber, netip.AddrFrom16([16]byte(ip))
 }

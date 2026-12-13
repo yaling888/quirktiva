@@ -98,13 +98,13 @@ func dialUDP(s *stack.Stack, id tcpip.NICID, lAddr, rAddr netip.AddrPort) (*gone
 	ra := rAddr.Addr().Unmap()
 	src := &tcpip.FullAddress{
 		NIC:  id,
-		Addr: tcpip.AddrFromSlice(la.AsSlice()),
+		Addr: la,
 		Port: lAddr.Port(),
 	}
 
 	dst := &tcpip.FullAddress{
 		NIC:  id,
-		Addr: tcpip.AddrFromSlice(ra.AsSlice()),
+		Addr: ra,
 		Port: rAddr.Port(),
 	}
 

@@ -46,8 +46,8 @@ type WireGuard struct {
 	netStack  *wireguard.Net
 	bind      bind.Bind
 
-	localIP    netip.Addr
-	localIPv6  netip.Addr
+	localIP    netip.Prefix
+	localIPv6  netip.Prefix
 	dnsServers []netip.Addr
 	reserved   []byte
 	uapiConf   []string
@@ -100,9 +100,9 @@ func (w *WireGuard) ListenPacketContext(_ context.Context, metadata *C.Metadata,
 
 	var lAddr netip.Addr
 	if metadata.DstIP.Is6() {
-		lAddr = w.localIPv6
+		lAddr = w.localIPv6.Addr()
 	} else {
-		lAddr = w.localIP
+		lAddr = w.localIP.Addr()
 	}
 
 	pc, err := w.netStack.ListenUDPAddrPort(netip.AddrPortFrom(lAddr, 0))
@@ -235,7 +235,7 @@ lookup:
 	endpoint := netip.AddrPortFrom(endpointIP, uint16(p))
 	w.uapiConf = append(w.uapiConf, fmt.Sprintf("endpoint=%s", endpoint))
 
-	localIPs := make([]netip.Addr, 0, 2)
+	localIPs := make([]netip.Prefix, 0, 2)
 	if w.localIP.IsValid() {
 		localIPs = append(localIPs, w.localIP)
 	}
@@ -312,19 +312,29 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
 	}
 
 	var (
-		localIP   netip.Addr
-		localIPv6 netip.Addr
+		localIP   netip.Prefix
+		localIPv6 netip.Prefix
 	)
 	if option.IP != "" {
-		option.IP, _, _ = strings.Cut(option.IP, "/")
-		if localIP, err = netip.ParseAddr(option.IP); err != nil {
+		if strings.LastIndex(option.IP, "/") < 0 {
+			ip, err := netip.ParseAddr(option.IP)
+			if err != nil {
+				return nil, fmt.Errorf("parse wireguard ip address failure, cause: %w", err)
+			}
+			localIP = netip.PrefixFrom(ip, ip.BitLen())
+		} else if localIP, err = netip.ParsePrefix(option.IP); err != nil {
 			return nil, fmt.Errorf("parse wireguard ip address failure, cause: %w", err)
 		}
 	}
 
 	if option.IPv6 != "" {
-		option.IPv6, _, _ = strings.Cut(option.IPv6, "/")
-		if localIPv6, err = netip.ParseAddr(option.IPv6); err != nil {
+		if strings.LastIndex(option.IPv6, "/") < 0 {
+			ip, err := netip.ParseAddr(option.IPv6)
+			if err != nil {
+				return nil, fmt.Errorf("parse wireguard ipv6 address failure, cause: %w", err)
+			}
+			localIPv6 = netip.PrefixFrom(ip, ip.BitLen())
+		} else if localIPv6, err = netip.ParsePrefix(option.IPv6); err != nil {
 			return nil, fmt.Errorf("parse wireguard ipv6 address failure, cause: %w", err)
 		}
 	}

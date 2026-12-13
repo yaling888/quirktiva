@@ -71,7 +71,7 @@ require (
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee // indirect
 	golang.zx2c4.com/wireguard/windows v0.5.4-0.20230123132234-dcc0eb72a04b // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	gvisor.dev/gvisor v0.0.0-20261110182849-3ef58a8d336f // indirect
+	gvisor.dev/gvisor v0.0.0-20261214005411-0cb39f0972f1 // indirect
 )
 
 replace github.com/yaling888/quirktiva => ../

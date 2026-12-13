@@ -102,23 +102,27 @@ func (gh *gvHandler) HandleTCP(tunConn net.Conn) {
 func (gh *gvHandler) HandleUDP(stack *stack.Stack, id stack.TransportEndpointID, pkt *stack.PacketBuffer) {
 	defer pkt.DecRef()
 
-	rAddr, ok := netip.AddrFromSlice(id.LocalAddress.AsSlice())
-	if !ok {
+	rAddrPort := id.Local
+	if !rAddrPort.IsValid() {
 		log.Debug().Msg("[GVisor] udp endpoint not connected")
 		return
 	}
-	rAddrPort := netip.AddrPortFrom(rAddr.Unmap(), id.LocalPort)
+	if rAddrPort.Addr().Is4In6() {
+		rAddrPort = netip.AddrPortFrom(rAddrPort.Addr().Unmap(), rAddrPort.Port())
+	}
 
 	if rAddrPort.Addr() == gh.gateway || rAddrPort.Addr() == gh.gateway6 {
 		return
 	}
 
-	lAddr, ok := netip.AddrFromSlice(id.RemoteAddress.AsSlice())
-	if !ok {
+	lAddrPort := id.Remote
+	if !lAddrPort.IsValid() {
 		log.Debug().Msg("[GVisor] udp endpoint not connected")
 		return
 	}
-	lAddrPort := netip.AddrPortFrom(lAddr.Unmap(), id.RemotePort)
+	if lAddrPort.Addr().Is4In6() {
+		lAddrPort = netip.AddrPortFrom(lAddrPort.Addr().Unmap(), lAddrPort.Port())
+	}
 
 	data := pkt.ToView()
 	headerSize := pkt.HeaderSize()
